@@ -24,7 +24,7 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
 $Repo = Split-Path -Parent $PSScriptRoot
-$Worktree = "$Repo-update"
+$Worktree = Join-Path $Repo '.claude/worktrees/fork-update'
 $ReportDir = Join-Path $HOME '.claude/autodev/reports/t3code'
 $InboxDir = Join-Path $HOME '.claude/autodev/inbox/t3code'
 $BaseDir = if ($env:T3_FORK_HOME) { $env:T3_FORK_HOME } else { Join-Path $HOME '.t3-fork' }
