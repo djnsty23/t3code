@@ -50,7 +50,7 @@ function Must([string]$exe, [string[]]$argv, [string]$cwd = $Repo) {
   $code = Run $exe $argv $cwd
   if ($code -ne 0) { throw "$exe $($argv -join ' ') failed with exit $code" }
 }
-function Git([string[]]$argv, [string]$cwd = $Repo) {
+function GitOut([string[]]$argv, [string]$cwd = $Repo) {
   Push-Location $cwd
   try { $PSNativeCommandUseErrorActionPreference = $false; $out = & git @argv 2>$null; return ($out -join "`n").Trim() } finally { Pop-Location }
 }
@@ -138,7 +138,7 @@ When done, reply with one line per file: the file path and a one-sentence summar
     $text = Get-Content (Join-Path $Worktree $f) -Raw
     if ($text -match '(?m)^(<{7}|={7}|>{7})( |$)') { throw "conflict markers remain in $f" }
   }
-  $touched = @((Git @('diff', '--name-only') $Worktree) -split "`n" | Where-Object { $_ })
+  $touched = @((GitOut @('diff', '--name-only') $Worktree) -split "`n" | Where-Object { $_ })
   $stray = @($touched | Where-Object { $files -notcontains $_ })
   if ($stray.Count) { throw "Neon edited files outside the conflict: $($stray -join ', ')" }
   Must git (@('add', '--') + $files) $Worktree
@@ -154,8 +154,8 @@ if (Test-Path $lock) {
 Set-Content $lock $PID
 function Invoke-Update {
   Say "t3code fork update $Stamp$(if ($Testing) { " (test merge of $TestMergeRef)" })"
-  if (Git @('rev-parse', '--abbrev-ref', 'HEAD') -ne 'local') { throw 'the fork checkout is not on branch local' }
-  if (Git @('status', '--porcelain', '--untracked-files=no')) { throw 'the fork checkout has uncommitted changes' }
+  if ((GitOut @('rev-parse', '--abbrev-ref', 'HEAD')) -ne 'local') { throw 'the fork checkout is not on branch local' }
+  if (GitOut @('status', '--porcelain', '--untracked-files=no')) { throw 'the fork checkout has uncommitted changes' }
   Use-ForkNode
 
   if ($Testing) {
@@ -172,14 +172,14 @@ function Invoke-Update {
     Say "local already contains ${mergeRef}: nothing to do"
     return 0
   }
-  $oldLocal = Git @('rev-parse', 'local')
-  Say "merging $(Git @('rev-list', '--count', "local..$mergeRef")) new commits from $mergeRef"
+  $oldLocal = GitOut @('rev-parse', 'local')
+  Say "merging $(GitOut @('rev-list', '--count', "local..$mergeRef")) new commits from $mergeRef"
 
   Remove-UpdateWorktree
   Must git @('worktree', 'add', '-b', $TempBranch, $Worktree, 'local')
   $merge = Run git @('merge', '--no-ff', '--no-edit', $mergeRef) $Worktree
   if ($merge -ne 0) {
-    $conflicts = @((Git @('diff', '--name-only', '--diff-filter=U') $Worktree) -split "`n" | Where-Object { $_ })
+    $conflicts = @((GitOut @('diff', '--name-only', '--diff-filter=U') $Worktree) -split "`n" | Where-Object { $_ })
     if (-not $conflicts.Count) { throw "git merge failed without conflicts (exit $merge)" }
     try { Resolve-WithNeon $conflicts }
     catch {
@@ -203,7 +203,7 @@ function Invoke-Update {
     return 0
   }
 
-  $newLocal = Git @('rev-parse', $TempBranch)
+  $newLocal = GitOut @('rev-parse', $TempBranch)
   Remove-UpdateWorktree
   $start = Join-Path $PSScriptRoot 'fork-start.ps1'
   Must pwsh @('-NoProfile', '-File', $start, '-Stop')
