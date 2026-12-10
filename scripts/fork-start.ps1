@@ -15,6 +15,11 @@ $PidFile = Join-Path $BaseDir 'fork-server.pid'
 $LogDir = Join-Path $BaseDir 'fork-logs'
 New-Item -ItemType Directory -Force -Path $BaseDir, $LogDir | Out-Null
 
+# One start or stop at a time (logon task, watchdog, update script).
+$mutex = [Threading.Mutex]::new($false, 'Local\t3code-fork-start')
+try { $owned = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $owned = $true }
+if (-not $owned) { Write-Output 'busy: another fork-start is running'; exit 0 }
+
 function Get-ForkNode {
   $want = (Get-Content (Join-Path $Repo 'package.json') -Raw | ConvertFrom-Json).engines.node
   $exe = Join-Path $HOME ".local/node-v$want-win-x64/node.exe"

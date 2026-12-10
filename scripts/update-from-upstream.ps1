@@ -4,7 +4,7 @@
 #   local  holds this fork's own commits on top.
 #
 # Each run: fast-forward main, merge main into a temp branch cut from local in a separate
-# worktree, let Antigravity resolve conflicts (file edits only), gate (typecheck, tests,
+# worktree, let Antigravity resolve conflicts (file edits only), gate (typecheck and
 # build), then fast-forward local, rebuild and restart the running server once it is idle.
 # A failure leaves local and the running server untouched, keeps the temp branch, and
 # writes a note to the autodev inbox.
