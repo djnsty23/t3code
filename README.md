@@ -6,7 +6,7 @@
 
 <h1 align="center">T3 Code</h1>
 
-<p align="center">The open-source control plane for coding agents (fork with Neon).</p>
+<p align="center">The open-source control plane for coding agents.</p>
 
 <p align="center">
   <a href="https://t3.codes/download"><strong>Download</strong></a> ·
