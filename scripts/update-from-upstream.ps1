@@ -91,6 +91,9 @@ $reason
 function Remove-UpdateWorktree {
   if (Test-Path $Worktree) { Run git @('-c', 'core.longpaths=true', 'worktree', 'remove', '--force', $Worktree) | Out-Null }
   Run git @('worktree', 'prune') | Out-Null
+  # git leaves untracked build output (node_modules, dist) behind; rmdir does not follow pnpm junctions.
+  if (Test-Path $Worktree) { Run cmd @('/c', 'rmdir', '/s', '/q', "\\?\$Worktree") | Out-Null }
+  if (Test-Path $Worktree) { throw "could not remove the stale worktree at $Worktree" }
 }
 
 # Busy means an agent wrote provider events recently: a turn is running or just ran.
