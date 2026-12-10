@@ -229,10 +229,11 @@ $exitCode = 0
 try {
   $exitCode = Invoke-Update
 } catch {
-  Say "FAILED: $($_.Exception.Message)"
-  Remove-UpdateWorktree
-  Write-FailureNote $_.Exception.Message
+  $reason = $_.Exception.Message
   $exitCode = 1
+  Say "FAILED: $reason"
+  Write-FailureNote $reason
+  try { Remove-UpdateWorktree } catch { Say "worktree cleanup failed: $($_.Exception.Message)" }
 } finally {
   Remove-Item $lock -ErrorAction SilentlyContinue
 }
